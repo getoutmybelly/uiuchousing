@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Clark Street Note — Owed to Michelle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF7EF;
+    --paper-deep:#F2EDDF;
+    --ink:#23281F;
+    --ink-soft:#5C6154;
+    --rule:#C9D4D2;
+    --green:#1E4D3B;
+    --green-bright:#2E7A5C;
+    --red:#A8321F;
+    --gold:#B98A2F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    background:var(--paper-deep);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    padding:16px 12px 80px;
+  }
+  .sheet{
+    max-width:680px;margin:0 auto;
+    background:var(--paper);
+    border:1px solid #DDD5C2;
+    border-radius:var(--radius);
+    box-shadow:0 2px 14px rgba(35,40,31,.08);
+    overflow:hidden;
+  }
+  /* ---------- Note header ---------- */
+  header{
+    padding:26px 22px 20px;
+    border-bottom:3px double var(--green);
+    background:
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(30,77,59,.05) 27px 28px);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--green);margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:700;font-size:clamp(24px,6vw,34px);
+    line-height:1.15;color:var(--green);
+  }
+  .promise{
+    font-family:'Fraunces',serif;font-style:italic;
+    font-size:16px;color:var(--ink);margin-top:12px;
+  }
+  .promise b{
+    font-style:normal;font-family:'IBM Plex Mono',monospace;
+    font-weight:600;font-size:15px;
+    background:rgba(30,77,59,.08);
+    padding:1px 6px;border-radius:4px;white-space:nowrap;
+  }
+  .meta{
+    display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);
+  }
+  /* ---------- Summary ---------- */
+  .summary{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;
+    background:var(--rule);border-bottom:1px solid var(--rule);
+  }
+  .cell{background:var(--paper);padding:14px 16px;}
+  .cell .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .cell .val{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:20px;margin-top:2px;}
+  .cell.owe{background:var(--green);}
+  .cell.owe .lbl{color:#CFE3D6;}
+  .cell.owe .val{color:#fff;font-size:22px;}
+  .cell .sub{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+  .cell.owe .sub{color:#A9CBB8;}
+  /* ---------- Ledger ---------- */
+  section{padding:18px 16px;}
+  h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:18px;
+    color:var(--green);margin-bottom:10px;
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  }
+  h2 .count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);font-weight:400;}
+  .item{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:2px 10px;
+    padding:11px 6px;
+    border-bottom:1px solid var(--rule);
+    align-items:center;
+  }
+  .item .desc{font-weight:500;font-size:14.5px;}
+  .item .note{grid-column:1;font-size:12px;color:var(--ink-soft);}
+  .item .amt{
+    grid-row:1/span 2;grid-column:2;
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:16px;
+    text-align:right;
+  }
+  .item .row3{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;
+    text-transform:uppercase;border-radius:99px;padding:3px 10px;
+    border:1px solid;cursor:pointer;background:transparent;
+  }
+  .pill.paid{color:var(--green-bright);border-color:var(--green-bright);background:rgba(46,122,92,.08);}
+  .pill.upcoming{color:var(--gold);border-color:var(--gold);background:rgba(185,138,47,.08);}
+  .tiny{
+    font-size:11.5px;color:var(--ink-soft);background:none;border:none;
+    cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:2px 4px;
+    font-family:'Inter',sans-serif;
+  }
+  .tiny.danger{color:var(--red);}
+  .item.upcoming-item .amt{color:var(--ink-soft);}
+  /* ---------- Totals block ---------- */
+  .totals{margin-top:14px;border-top:2px solid var(--ink);padding-top:10px;}
+  .trow{
+    display:flex;justify-content:space-between;gap:10px;
+    font-family:'IBM Plex Mono',monospace;font-size:14px;padding:4px 6px;
+  }
+  .trow.grand{
+    font-weight:600;font-size:17px;color:var(--green);
+    border-top:3px double var(--green);margin-top:6px;padding-top:8px;
+  }
+  .trow .k{font-family:'Inter',sans-serif;font-size:13px;color:var(--ink-soft);align-self:center;}
+  .trow.grand .k{color:var(--green);font-weight:600;}
+  /* ---------- Repayments ---------- */
+  .repay-row{
+    display:flex;justify-content:space-between;gap:10px;padding:8px 6px;
+    border-bottom:1px solid var(--rule);font-size:14px;align-items:center;
+  }
+  .repay-row .amt{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--green-bright);}
+  .stamp-wrap{text-align:center;padding:10px 0 4px;}
+  .stamp{
+    display:inline-block;
+    font-family:'Fraunces',serif;font-weight:700;font-size:30px;letter-spacing:.14em;
+    color:var(--red);border:4px solid var(--red);border-radius:8px;
+    padding:6px 22px;transform:rotate(-6deg);
+    text-transform:uppercase;opacity:.85;
+    mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='4'><rect width='4' height='4' fill='white'/><circle cx='1' cy='2' r='.4' fill='black' opacity='.5'/></svg>");
+  }
+  /* ---------- Forms ---------- */
+  .addform{
+    display:grid;grid-template-columns:1fr 92px;gap:8px;margin-top:12px;
+  }
+  input,select{
+    font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);
+    background:#fff;border:1px solid #CFC8B5;border-radius:7px;padding:9px 10px;
+    width:100%;
+  }
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--green-bright);outline-offset:1px;}
+  input[type=number]{font-family:'IBM Plex Mono',monospace;}
+  .addform .full{grid-column:1/-1;}
+  .btn{
+    grid-column:1/-1;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;
+    background:var(--green);color:#fff;border:none;border-radius:7px;
+    padding:11px;cursor:pointer;
+  }
+  .btn:active{background:var(--green-bright);}
+  .btn.ghost{background:transparent;color:var(--green);border:1px solid var(--green);}
+  footer{
+    max-width:680px;margin:14px auto 0;text-align:center;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);
+  }
+  @media (min-width:560px){
+    body{padding:28px 16px 90px;}
+    .addform{grid-template-columns:1fr 1fr 110px;}
+    .addform .full{grid-column:auto;}
+    .addform .btn{grid-column:1/-1;}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .stamp{animation:stampIn .35s cubic-bezier(.2,1.6,.4,1) both;}
+    @keyframes stampIn{from{transform:rotate(-6deg) scale(1.6);opacity:0;}to{transform:rotate(-6deg) scale(1);opacity:.85;}}
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <header>
+    <div class="eyebrow">Private Ledger · Family Note · 135 W. Clark #303</div>
+    <h1>The Clark Street Note</h1>
+    <p class="promise">For value received, <em>W.&nbsp;Winston&nbsp;Scott</em> promises to pay <em>Michelle&nbsp;Scott</em> the sum of <b id="promiseAmt">$0.00</b>, being all move-in costs advanced plus five percent, upon receipt of distribution.</p>
+    <div class="meta">
+      <span>Lease: 08/17/2026 – 07/31/2027</span>
+      <span>Early move-in: 08/06/2026</span>
+      <span>Rate: 5% flat</span>
+    </div>
+  </header>
+
+  <div class="summary">
+    <div class="cell">
+      <div class="lbl">Advanced so far</div>
+      <div class="val" id="sumPaid">$0.00</div>
+      <div class="sub">items marked paid</div>
+    </div>
+    <div class="cell">
+      <div class="lbl">Still coming</div>
+      <div class="val" id="sumUpcoming">$0.00</div>
+      <div class="sub">upcoming charges</div>
+    </div>
+    <div class="cell owe" style="grid-column:1/-1;">
+      <div class="lbl">Balance owed to Michelle</div>
+      <div class="val" id="sumOwed">$0.00</div>
+      <div class="sub" id="owedSub">principal + 5% − repayments</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Move-in costs <span class="count" id="itemCount"></span></h2>
+    <div id="items"></div>
+
+    <div class="totals">
+      <div class="trow"><span class="k">Principal (paid items)</span><span id="tPrincipal">$0.00</span></div>
+      <div class="trow"><span class="k">Interest at 5%</span><span id="tInterest">$0.00</span></div>
+      <div class="trow"><span class="k">Repaid to Michelle</span><span id="tRepaid">−$0.00</span></div>
+      <div class="trow grand"><span class="k">Balance due</span><span id="tBalance">$0.00</span></div>
+    </div>
+
+    <form class="addform" id="addItemForm" onsubmit="return false;">
+      <input class="full" id="newDesc" placeholder="New cost (e.g., Ameren deposit)" aria-label="Description">
+      <input id="newDate" type="date" aria-label="Date">
+      <input id="newAmt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" aria-label="Amount">
+      <button class="btn" id="addItemBtn" type="button">Add cost</button>
+    </form>
+  </section>
+
+  <section style="border-top:1px solid var(--rule);">
+    <h2>Repayments to Michelle</h2>
+    <div id="repays"></div>
+    <div class="stamp-wrap" id="stampWrap" hidden><span class="stamp">Paid in full</span></div>
+    <form class="addform" id="addRepayForm" onsubmit="return false;">
+      <input class="full" id="repDesc" placeholder="Note (e.g., from August distribution)" aria-label="Repayment note">
+      <input id="repDate" type="date" aria-label="Repayment date">
+      <input id="repAmt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" aria-label="Repayment amount">
+      <button class="btn ghost" id="addRepayBtn" type="button">Record repayment</button>
+    </form>
+  </section>
+</div>
+
+<footer>WIN et al. · saves in this browser (localStorage) · edit amounts by tapping “edit”</footer>
+
+<script>
+(function(){
+  const KEY = 'clark-street-note-v1';
+  const fmt = n => '$' + (Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+
+  const seed = {
+    items: [
+      {id:'i1', date:'2026-07-17', desc:'Renters insurance — Assurant REN6733469 (annual)', note:'$20k property / $100k liability, effective 8/6', amt:154.00, status:'paid'},
+      {id:'i2', date:'2026-07-17', desc:'Parking tag', note:'', amt:10.00, status:'paid'},
+      {id:'i3', date:'2026-07-19', desc:'Application fee', note:'Due w/ deposit, 2 business days after signing', amt:50.00, status:'upcoming'},
+      {id:'i4', date:'2026-07-19', desc:'Admin fee', note:'Due w/ deposit', amt:20.00, status:'upcoming'},
+      {id:'i5', date:'2026-07-19', desc:'Security deposit', note:'Refundable at move-out, less any charges', amt:895.00, status:'upcoming'},
+      {id:'i6', date:'2026-08-06', desc:'First month payment (key pickup)', note:'Rent 895 + water/trash 85 + portal 9 + parking 30 + LLIP 10.50 + admin 4.50', amt:1034.00, status:'upcoming'},
+      {id:'i7', date:'2026-08-06', desc:'Ameren deposit (if charged)', note:'Edit amount once known — or delete if waived', amt:0.00, status:'upcoming'}
+    ],
+    repays: []
+  };
+
+  let state = load();
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(raw){ const p = JSON.parse(raw); if(p && p.items) return p; }
+    }catch(e){}
+    return JSON.parse(JSON.stringify(seed));
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+  const uid = () => 'x' + Math.random().toString(36).slice(2,9);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dateShort = d => { if(!d) return ''; const [y,m,day]=d.split('-'); return m+'/'+day+'/'+y.slice(2); };
+
+  function totals(){
+    const paid = state.items.filter(i=>i.status==='paid').reduce((s,i)=>s+i.amt,0);
+    const upcoming = state.items.filter(i=>i.status!=='paid').reduce((s,i)=>s+i.amt,0);
+    const interest = paid * 0.05;
+    const repaid = state.repays.reduce((s,r)=>s+r.amt,0);
+    const balance = paid + interest - repaid;
+    return {paid, upcoming, interest, repaid, balance};
+  }
+
+  function render(){
+    const t = totals();
+    document.getElementById('sumPaid').textContent = fmt(t.paid);
+    document.getElementById('sumUpcoming').textContent = fmt(t.upcoming);
+    document.getElementById('sumOwed').textContent = fmt(Math.max(t.balance,0));
+    document.getElementById('promiseAmt').textContent = fmt(t.paid + t.interest);
+    document.getElementById('tPrincipal').textContent = fmt(t.paid);
+    document.getElementById('tInterest').textContent = fmt(t.interest);
+    document.getElementById('tRepaid').textContent = '−' + fmt(t.repaid).slice(1);
+    document.getElementById('tBalance').textContent = fmt(Math.max(t.balance,0));
+    document.getElementById('itemCount').textContent = state.items.length + ' items';
+    document.getElementById('stampWrap').hidden = !(t.paid > 0 && t.balance <= 0.005);
+
+    const itemsEl = document.getElementById('items');
+    itemsEl.innerHTML = '';
+    [...state.items].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(it=>{
+      const row = document.createElement('div');
+      row.className = 'item' + (it.status!=='paid' ? ' upcoming-item' : '');
+      row.innerHTML =
+        '<div class="desc">'+esc(it.desc)+'</div>' +
+        '<div class="amt">'+fmt(it.amt)+'</div>' +
+        (it.note ? '<div class="note">'+esc(it.note)+'</div>' : '') +
+        '<div class="row3">' +
+          '<button class="pill '+(it.status==='paid'?'paid':'upcoming')+'" data-act="toggle" data-id="'+it.id+'">'+(it.status==='paid'?'Paid '+dateShort(it.date):'Upcoming '+dateShort(it.date))+'</button>' +
+          '<button class="tiny" data-act="edit" data-id="'+it.id+'">edit</button>' +
+          '<button class="tiny danger" data-act="del" data-id="'+it.id+'">remove</button>' +
+        '</div>';
+      itemsEl.appendChild(row);
+    });
+
+    const repEl = document.getElementById('repays');
+    repEl.innerHTML = state.repays.length ? '' : '<div style="font-size:13px;color:var(--ink-soft);padding:4px 6px;">Nothing yet — first repayment planned from the August distribution.</div>';
+    state.repays.forEach(r=>{
+      const row = document.createElement('div');
+      row.className = 'repay-row';
+      row.innerHTML =
+        '<span>'+esc(r.desc || 'Repayment')+' <span style="color:var(--ink-soft);font-size:12px;">'+dateShort(r.date)+'</span></span>' +
+        '<span style="display:flex;gap:10px;align-items:center;"><span class="amt">'+fmt(r.amt)+'</span>' +
+        '<button class="tiny danger" data-act="delrep" data-id="'+r.id+'">remove</button></span>';
+      repEl.appendChild(row);
+    });
+  }
+
+  document.body.addEventListener('click', e=>{
+    const btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    const {act, id} = btn.dataset;
+    if(act==='toggle'){
+      const it = state.items.find(i=>i.id===id);
+      it.status = it.status==='paid' ? 'upcoming' : 'paid';
+    } else if(act==='edit'){
+      const it = state.items.find(i=>i.id===id);
+      const v = prompt('Amount for “'+it.desc+'”:', it.amt);
+      if(v===null) return;
+      const n = parseFloat(v);
+      if(!isNaN(n) && n>=0) it.amt = n;
+      const d = prompt('Description (leave as-is or change):', it.desc);
+      if(d!==null && d.trim()) it.desc = d.trim();
+    } else if(act==='del'){
+      if(!confirm('Remove this line item?')) return;
+      state.items = state.items.filter(i=>i.id!==id);
+    } else if(act==='delrep'){
+      if(!confirm('Remove this repayment?')) return;
+      state.repays = state.repays.filter(r=>r.id!==id);
+    }
+    save(); render();
+  });
+
+  document.getElementById('addItemBtn').addEventListener('click', ()=>{
+    const desc = document.getElementById('newDesc').value.trim();
+    const amt = parseFloat(document.getElementById('newAmt').value);
+    const date = document.getElementById('newDate').value || new Date().toISOString().slice(0,10);
+    if(!desc || isNaN(amt) || amt<0){ alert('Enter a description and amount.'); return; }
+    state.items.push({id:uid(), date, desc, note:'', amt, status:'paid'});
+    document.getElementById('newDesc').value=''; document.getElementById('newAmt').value=''; document.getElementById('newDate').value='';
+    save(); render();
+  });
+
+  document.getElementById('addRepayBtn').addEventListener('click', ()=>{
+    const desc = document.getElementById('repDesc').value.trim();
+    const amt = parseFloat(document.getElementById('repAmt').value);
+    const date = document.getElementById('repDate').value || new Date().toISOString().slice(0,10);
+    if(isNaN(amt) || amt<=0){ alert('Enter a repayment amount.'); return; }
+    state.repays.push({id:uid(), date, desc, amt});
+    document.getElementById('repDesc').value=''; document.getElementById('repAmt').value=''; document.getElementById('repDate').value='';
+    save(); render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
